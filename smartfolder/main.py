@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import zipfile
 from pathlib import Path
 
 
@@ -15,7 +16,6 @@ SIGNATURES = (
     (b"GIF87a", "Images"),
     (b"GIF89a", "Images"),
     (b"%PDF-", "Documents"),
-    (b"PK\x03\x04", "Archives"),
     (b"\x1f\x8b", "Archives"),
     (b"Rar!\x1a\x07", "Archives"),
     (b"7z\xbc\xaf\x27\x1c", "Archives"),
@@ -25,6 +25,17 @@ SIGNATURES = (
 def detect(path: Path) -> str:
     with path.open("rb") as file:
         head = file.read(8192)
+    if head.startswith(b"PK\x03\x04"):
+        try:
+            with zipfile.ZipFile(path) as archive:
+                names = set(archive.namelist())
+            if "[Content_Types].xml" in names and any(
+                name.startswith(("word/", "xl/", "ppt/")) for name in names
+            ):
+                return "Documents"
+        except (OSError, zipfile.BadZipFile):
+            pass
+        return "Archives"
     for signature, category in SIGNATURES:
         if head.startswith(signature):
             return category
