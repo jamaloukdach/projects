@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-import argparse
 import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+import argparse
 
 
 IMAGE = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
@@ -34,9 +34,13 @@ def main() -> int:
     if not source.is_file():
         print(f"Input file not found: {source}")
         return 2
+    if source.resolve() == destination.resolve():
+        print("Input and output paths must be different.")
+        return 2
     suffix = destination.suffix.lower()
 
     try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix.lower() in IMAGE and suffix in IMAGE:
             try:
                 from PIL import Image
@@ -67,7 +71,6 @@ def main() -> int:
                 if not generated.is_file():
                     print(f"Converter did not create {generated.name}.")
                     return 2
-                destination.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(generated, destination)
         else:
             print("Unsupported conversion pair. Use image formats, audio/video formats, or LibreOffice documents.")
