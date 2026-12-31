@@ -1,0 +1,1 @@
+__pycache__/\n*.py[cod]\n.venv/\n*.sqlite3\n*.sqlite3-shm\n*.sqlite3-wal\n
