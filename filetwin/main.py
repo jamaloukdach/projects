@@ -92,7 +92,7 @@ def main() -> int:
     similar_images = 0
     for index, (first, first_hash) in enumerate(images):
         for second, second_hash in images[index + 1:]:
-            distance = (first_hash ^ second_hash).bit_count()
+            distance = bin(first_hash ^ second_hash).count("1")
             if distance <= args.image_distance:
                 similar_images += 1
                 print(f"Similar image (distance {distance}): {first.relative_to(root)} <> {second.relative_to(root)}")
